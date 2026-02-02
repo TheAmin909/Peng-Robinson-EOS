@@ -15,6 +15,9 @@ input_data;
 fprintf('Initializing K-values using Wilson correlation...\n');
 K = correlations.wilson_k(Pc, Tc, omega, P, T);
 
+% Pre-calculate component parameters (ai and bi) as they are constant at fixed T
+[~, ~, bi_c, ~, ai_c] = eos.mixing_rules(T, P, Tc, Pc, omega, z);
+
 max_iter = 100;
 tol = 1e-14; % Convergence criterion (fugacity equality)
 
@@ -34,7 +37,7 @@ for iter = 1:max_iter
 
     % 5. EOS Calculations for Liquid Phase
     % Mixing rules
-    [Amix_L, Bmix_L, bi_L, aij_sum_L, amix_L] = eos.mixing_rules(T, P, Tc, Pc, omega, x);
+    [Amix_L, Bmix_L, bi_L, aij_sum_L, amix_L] = eos.mixing_rules(T, P, Tc, Pc, omega, x, [], ai_c, bi_c);
 
     % Solve Cubic for Z Liquid
     Z_L = eos.solve_cubic_Z(Amix_L, Bmix_L, 'L');
@@ -44,7 +47,7 @@ for iter = 1:max_iter
 
     % 6. EOS Calculations for Vapor Phase
     % Mixing rules
-    [Amix_V, Bmix_V, bi_V, aij_sum_V, amix_V] = eos.mixing_rules(T, P, Tc, Pc, omega, y);
+    [Amix_V, Bmix_V, bi_V, aij_sum_V, amix_V] = eos.mixing_rules(T, P, Tc, Pc, omega, y, [], ai_c, bi_c);
 
     % Solve Cubic for Z Vapor
     Z_V = eos.solve_cubic_Z(Amix_V, Bmix_V, 'V');
