@@ -54,18 +54,17 @@ function [Amix, Bmix, bi, aij_sum, ai] = mixing_rules(T, P, Tc, Pc, omega, z, k_
     % a_mix = sum(sum(z_i * z_j * a_ij))
     % a_ij = sqrt(a_i * a_j) * (1 - k_ij)
 
-    amix = 0;
-    aij_sum = zeros(1, n);
+    % Vectorized mixing rules
+    sqrt_ai = sqrt(ai);
+    % Outer product of sqrt(ai) gives matrix of sqrt(ai(i)*ai(j))
+    AIJ = (sqrt_ai' * sqrt_ai) .* (1 - k_ij);
 
-    for i = 1:n
-        sum_term = 0;
-        for j = 1:n
-            aij = sqrt(ai(i) * ai(j)) * (1 - k_ij(i, j));
-            sum_term = sum_term + z(j) * aij;
-        end
-        aij_sum(i) = sum_term;
-        amix = amix + z(i) * sum_term;
-    end
+    % Calculate sum term for each component
+    % Sum over columns j: sum(z(j) * AIJ(i,j)) -> AIJ * z'
+    aij_sum = (AIJ * z')';
+
+    % Calculate mixture parameter a
+    amix = z * aij_sum';
 
     % Dimensionless A and B
     % A = a_mix * P / (R^2 * T^2)
