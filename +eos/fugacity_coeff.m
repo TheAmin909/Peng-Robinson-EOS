@@ -15,10 +15,11 @@ function phi = fugacity_coeff(Z, A, B, bi, bmix, aij_sum, amix)
 %   Outputs:
 %       phi     - Fugacity coefficients [vector]
 
-    sqrt2 = sqrt(2);
+    sqrt2 = 1.4142135623730951;
+    bi_over_bmix = bi ./ bmix;
 
     % Term 1
-    term1 = (bi ./ bmix) .* (Z - 1);
+    term1 = bi_over_bmix .* (Z - 1);
 
     % Term 2
     term2 = log(Z - B);
@@ -37,7 +38,7 @@ function phi = fugacity_coeff(Z, A, B, bi, bmix, aij_sum, amix)
         ratio_a = (2 * aij_sum) ./ amix;
     end
 
-    term3 = (A / (2 * sqrt2 * B)) .* (ratio_a - (bi ./ bmix)) * log_val;
+    term3 = (A / (2 * sqrt2 * B)) .* (ratio_a - bi_over_bmix) * log_val;
 
     ln_phi = term1 - term2 - term3;
 
