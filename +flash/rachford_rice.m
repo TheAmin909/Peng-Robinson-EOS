@@ -14,10 +14,14 @@ function [nv, converged] = rachford_rice(z, K)
     % Function f(nv) = sum( z_i * (K_i - 1) / (1 + nv * (K_i - 1)) )
     % Derivative df(nv) = - sum( z_i * (K_i - 1)^2 / (1 + nv * (K_i - 1))^2 )
 
+    % Pre-calculate constant terms
+    Km1 = K - 1;
+    zKm1 = z .* Km1;
+
     % Check if single phase
     % Check f(0) and f(1)
-    f0 = sum(z .* (K - 1));
-    f1 = sum((z .* (K - 1)) ./ K); % simplified f(1)
+    f0 = sum(zKm1);
+    f1 = sum(zKm1 ./ K); % simplified f(1)
 
     if f0 <= 0
         nv = 0; % Subcooled liquid (or bubble point)
@@ -35,11 +39,16 @@ function [nv, converged] = rachford_rice(z, K)
     max_iter = 50;
     converged = false;
 
+    % Pre-calculate constant term for derivative
+    zKm1sq = zKm1 .* Km1;
+
     for iter = 1:max_iter
-        % Evaluate function and derivative
-        denom = 1 + nv * (K - 1);
-        f = sum((z .* (K - 1)) ./ denom);
-        df = -sum((z .* (K - 1).^2) ./ (denom.^2));
+        % Evaluate function and derivative using a single division for efficiency
+        inv_denom = 1 ./ (1 + nv * Km1);
+        term = zKm1 .* inv_denom;
+
+        f = sum(term);
+        df = -sum(term .* Km1 .* inv_denom);
 
         if abs(f) < tol
             converged = true;
